@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Neurorally · El Reto del Sistema Nervioso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1f3864;
+    --navy-deep:#122446;
+    --sky:#eef4fc;
+    --sky-card:#ffffff;
+    --coral:#ff6b57;
+    --coral-deep:#e14f3d;
+    --mint:#1fa971;
+    --mint-soft:#e3f7ee;
+    --amber:#ffb703;
+    --ink:#1b2436;
+    --grey:#65708a;
+    --line:#dbe4f2;
+    --radius:20px;
+    --shadow: 0 12px 28px -12px rgba(31,56,100,0.28);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(31,56,100,0.10), transparent 40%),
+      radial-gradient(circle at 88% 82%, rgba(255,183,3,0.14), transparent 42%),
+      var(--sky);
+    font-family:'Nunito', sans-serif;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:22px 14px 60px;
+  }
+  .wrap{ width:100%; max-width:640px; }
+
+  /* ---------- Top badge & title ---------- */
+  .eyebrow{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    font-size:12.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--navy); opacity:.75; margin-bottom:10px; text-align:center; flex-wrap:wrap;
+  }
+  .eyebrow .dot{ width:4px;height:4px;border-radius:50%; background:var(--navy); opacity:.5; }
+
+  h1.title{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:clamp(30px, 7vw, 42px);
+    color:var(--navy);
+    text-align:center;
+    margin:0 0 2px;
+    line-height:1.05;
+  }
+  .subtitle{
+    text-align:center;
+    color:var(--grey);
+    font-weight:700;
+    margin:0 0 22px;
+    font-size:15.5px;
+  }
+
+  /* ---------- Neuron chain (signature element) ---------- */
+  .chain-wrap{ margin:0 0 22px; }
+  .chain{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--sky-card); border:1px solid var(--line); border-radius:999px;
+    padding:12px 14px; box-shadow: var(--shadow);
+    position:relative; overflow:hidden;
+  }
+  .chain-fill{
+    position:absolute; left:0; top:0; bottom:0; width:0%;
+    background:linear-gradient(90deg, rgba(31,169,113,.16), rgba(31,169,113,.05));
+    transition:width .5s cubic-bezier(.4,0,.2,1);
+    border-radius:999px;
+  }
+  .node{
+    width:16px; height:16px; border-radius:50%;
+    background:#d9e2f2; border:2px solid #c3d0e8;
+    position:relative; z-index:1; flex:0 0 auto;
+    transition: background .35s, border-color .35s, transform .35s;
+  }
+  .node.done{ background:var(--mint); border-color:var(--mint); transform:scale(1.08); }
+  .node.current{ background:var(--amber); border-color:var(--amber); box-shadow:0 0 0 5px rgba(255,183,3,.25); animation:pulse 1.2s infinite; }
+  .node.wrong-mark{ background:var(--coral); border-color:var(--coral); }
+  .link{ flex:1 1 auto; height:2px; background:#d9e2f2; margin:0 2px; position:relative; z-index:1; }
+  .link.done{ background:var(--mint); }
+  @keyframes pulse{ 0%,100%{box-shadow:0 0 0 5px rgba(255,183,3,.25);} 50%{box-shadow:0 0 0 9px rgba(255,183,3,.12);} }
+
+  .score-row{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:13.5px; font-weight:800; color:var(--navy); margin-top:8px; padding:0 4px;
+  }
+  .score-row span.streak{ color:var(--coral-deep); }
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--sky-card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:26px 24px;
+  }
+  @media (max-width:480px){ .card{ padding:20px 16px; } }
+
+  /* ---------- Start screen ---------- */
+  .start-card p{ font-size:16px; line-height:1.55; color:var(--ink); margin:0 0 14px; }
+  .start-card ul{ margin:0 0 18px; padding-left:20px; color:var(--grey); font-weight:700; font-size:14.5px; }
+  .start-card li{ margin-bottom:6px; }
+  label.name-label{ display:block; font-weight:800; color:var(--navy); font-size:14px; margin-bottom:6px; }
+  input#playerName{
+    width:100%; padding:12px 14px; border-radius:14px; border:2px solid var(--line);
+    font-family:'Nunito',sans-serif; font-size:15.5px; font-weight:700; color:var(--ink);
+    margin-bottom:18px; outline:none; transition:border-color .2s;
+  }
+  input#playerName:focus{ border-color:var(--navy); }
+
+  .best-badge{
+    display:inline-flex; align-items:center; gap:8px; background:var(--mint-soft); color:#0f7a4e;
+    font-weight:800; font-size:13.5px; padding:8px 14px; border-radius:999px; margin-bottom:16px;
+  }
+
+  .btn{
+    font-family:'Baloo 2', sans-serif; font-weight:700; font-size:17px; letter-spacing:.01em;
+    border:none; border-radius:14px; padding:14px 22px; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    transition: transform .12s ease, box-shadow .12s ease, background .2s;
+    width:100%;
+  }
+  .btn:active{ transform:scale(.97); }
+  .btn-primary{ background:var(--navy); color:#fff; box-shadow:0 10px 20px -8px rgba(31,56,100,.55); }
+  .btn-primary:hover{ background:var(--navy-deep); }
+  .btn-ghost{ background:transparent; color:var(--navy); border:2px solid var(--line); }
+  .btn-ghost:hover{ border-color:var(--navy); }
+  .btn:focus-visible{ outline:3px solid var(--amber); outline-offset:2px; }
+
+  /* ---------- Quiz screen ---------- */
+  .q-tag{ font-weight:800; color:var(--coral-deep); font-size:13px; text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; }
+  .q-text{ font-family:'Baloo 2', sans-serif; font-weight:700; font-size:clamp(19px,4.6vw,23px); color:var(--navy); line-height:1.3; margin:0 0 20px; }
+
+  .options{ display:flex; flex-direction:column; gap:11px; margin-bottom:6px; }
+  .opt{
+    text-align:left; border:2px solid var(--line); background:#fbfdff; border-radius:14px;
+    padding:13px 16px; font-family:'Nunito',sans-serif; font-weight:700; font-size:15.5px; color:var(--ink);
+    cursor:pointer; display:flex; align-items:center; gap:12px; transition:border-color .15s, background .15s, transform .1s;
+  }
+  .opt:hover:not(:disabled){ border-color:var(--navy); background:#f2f6fd; }
+  .opt:active:not(:disabled){ transform:scale(.99); }
+  .opt .letter{
+    flex:0 0 auto; width:28px; height:28px; border-radius:50%; background:var(--sky);
+    display:flex; align-items:center; justify-content:center; font-family:'Baloo 2',sans-serif;
+    font-weight:700; font-size:14px; color:var(--navy); border:2px solid var(--line);
+  }
+  .opt.correct{ border-color:var(--mint); background:var(--mint-soft); }
+  .opt.correct .letter{ background:var(--mint); color:#fff; border-color:var(--mint); }
+  .opt.incorrect{ border-color:var(--coral); background:#fff0ee; }
+  .opt.incorrect .letter{ background:var(--coral); color:#fff; border-color:var(--coral); }
+  .opt:disabled{ cursor:default; }
+  .opt:disabled:not(.correct):not(.incorrect){ opacity:.55; }
+
+  .feedback{
+    margin-top:16px; padding:14px 16px; border-radius:14px; font-size:14.5px; font-weight:700; line-height:1.5;
+    display:none;
+  }
+  .feedback.show{ display:block; }
+  .feedback.ok{ background:var(--mint-soft); color:#0f7a4e; }
+  .feedback.bad{ background:#fff0ee; color:#b8392a; }
+  .feedback b{ font-family:'Baloo 2',sans-serif; }
+
+  .next-row{ margin-top:18px; }
+
+  /* ---------- Result screen ---------- */
+  .result-hero{ text-align:center; padding-bottom:8px; }
+  .result-medal{ font-size:52px; line-height:1; margin-bottom:6px; }
+  .result-score{ font-family:'Baloo 2',sans-serif; font-weight:800; font-size:44px; color:var(--navy); margin:0; }
+  .result-total{ color:var(--grey); font-weight:800; font-size:15px; margin:2px 0 10px; }
+  .result-badge{
+    display:inline-block; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px;
+    padding:8px 18px; border-radius:999px; margin-bottom:6px;
+  }
+  .badge-AD{ background:#e3f7ee; color:#0f7a4e; }
+  .badge-A{ background:#eaf2fb; color:var(--navy); }
+  .badge-B{ background:#fff6e0; color:#9a6b00; }
+  .badge-C{ background:#fff0ee; color:#b8392a; }
+  .result-msg{ text-align:center; color:var(--ink); font-weight:700; font-size:15px; margin:6px 0 22px; }
+
+  .review{ margin-top:8px; }
+  .review h3{ font-family:'Baloo 2',sans-serif; color:var(--navy); font-size:18px; margin:0 0 14px; }
+  .review-item{ border-top:1px solid var(--line); padding:13px 0; }
+  .review-item:first-child{ border-top:none; }
+  .review-q{ font-weight:800; font-size:14.5px; color:var(--ink); margin-bottom:8px; }
+  .review-line{ font-size:13.5px; font-weight:700; margin-bottom:3px; display:flex; gap:6px; }
+  .review-line.your.wrong{ color:#b8392a; }
+  .review-line.your.right{ color:#0f7a4e; }
+  .review-line.correct{ color:var(--grey); }
+  .review-line .tag{ flex:0 0 auto; }
+
+  .actions{ display:flex; gap:10px; margin-top:22px; flex-wrap:wrap; }
+  .actions .btn{ flex:1 1 180px; }
+
+  footer{ text-align:center; color:var(--grey); font-size:12.5px; font-weight:700; margin-top:26px; opacity:.8; }
+
+  .sr-only{ position:absolute; width:1px;height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+
+  @media (prefers-reduced-motion: reduce){
+    .node, .chain-fill, .btn, .opt{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">I.E.P. WISE HOUSE SCHOOL <span class="dot"></span> CIENCIA Y TECNOLOGÍA <span class="dot"></span> 4TO PRIMARIA</div>
+  <h1 class="title">⚡ Neurorally</h1>
+  <p class="subtitle">El reto del Sistema Nervioso</p>
+
+  <div class="chain-wrap">
+    <div class="chain" id="chain">
+      <div class="chain-fill" id="chainFill"></div>
+    </div>
+    <div class="score-row" id="scoreRow" style="display:none;">
+      <span id="scoreText">Puntaje: 0/12</span>
+      <span class="streak" id="streakText"></span>
+    </div>
+  </div>
+
+  <!-- START SCREEN -->
+  <div class="card start-card" id="screenStart">
+    <div id="bestBadgeSlot"></div>
+    <p><b>¡Hola, futuro neurocientífico! 🧠</b> Recuerda la dinámica "La Cadena Nerviosa": un impulso viaja de neurona en neurona hasta llegar a una respuesta. Ahora te toca a ti recorrer esa cadena respondiendo 12 preguntas.</p>
+    <ul>
+      <li>12 preguntas de opción múltiple</li>
+      <li>Cada respuesta enciende una neurona de la cadena</li>
+      <li>Al final verás tu puntaje y el repaso completo de respuestas</li>
+      <li>¡Puedes jugar todas las veces que quieras!</li>
+    </ul>
+    <label class="name-label" for="playerName">Tu nombre (opcional)</label>
+    <input type="text" id="playerName" placeholder="Escribe tu nombre..." maxlength="24">
+    <button class="btn btn-primary" id="btnStart">Iniciar el impulso ⚡</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="card" id="screenQuiz" style="display:none;">
+    <div class="q-tag" id="qTag">Pregunta 1 de 12</div>
+    <div class="q-text" id="qText">...</div>
+    <div class="options" id="qOptions"></div>
+    <div class="feedback" id="qFeedback"></div>
+    <div class="next-row">
+      <button class="btn btn-primary" id="btnNext" style="display:none;">Siguiente neurona →</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="card" id="screenResult" style="display:none;">
+    <div class="result-hero">
+      <div class="result-medal" id="resultMedal">🏆</div>
+      <p class="result-score" id="resultScore">0/12</p>
+      <p class="result-total" id="resultPct">0% de aciertos</p>
+      <div class="result-badge" id="resultBadge">AD</div>
+      <p class="result-msg" id="resultMsg"></p>
+    </div>
+    <div class="review" id="reviewList">
+      <h3>Repaso de respuestas</h3>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnRetry">Jugar de nuevo 🔁</button>
+    </div>
+  </div>
+
+  <footer>Prof. Enzo Antara · Ciencia y Tecnología · I.E.P. Wise House School</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var QUESTIONS = [
+    { q:"¿Qué es el sistema nervioso?",
+      opts:["Un conjunto de huesos que sostienen el cuerpo","Un conjunto de órganos que rigen y coordinan las funciones vitales","Un músculo que bombea la sangre","Un órgano que solo sirve para ver"],
+      correct:1,
+      exp:"El sistema nervioso rige y coordina todas las funciones vitales, y permite que el cuerpo se adapte a los cambios del ambiente." },
+    { q:"¿En cuántas partes se divide el sistema nervioso humano?",
+      opts:["En una sola parte","En dos partes: sistema nervioso central y periférico","En tres partes iguales","En cuatro partes"],
+      correct:1,
+      exp:"El sistema nervioso humano se divide en sistema nervioso central y sistema nervioso periférico." },
+    { q:"¿Cuál de estas es una función del sistema nervioso?",
+      opts:["Producir glóbulos rojos","Recibir mensajes de todo el cuerpo a través de los nervios","Digerir los alimentos","Filtrar la sangre"],
+      correct:1,
+      exp:"Una de sus funciones es recibir mensajes de todas las partes del cuerpo a través de células especiales llamadas nervios." },
+    { q:"¿Cómo se llama la unidad estructural y funcional del sistema nervioso?",
+      opts:["El músculo","La neurona","El hueso","El glóbulo blanco"],
+      correct:1,
+      exp:"La neurona es la unidad estructural y funcional del sistema nervioso: una célula especializada en transmitir impulsos nerviosos." },
+    { q:"¿Qué característica especial tienen las neuronas, a diferencia de otras células?",
+      opts:["No se pueden reproducir","No tienen núcleo","Son las más pequeñas del cuerpo","Pueden moverse solas por el cuerpo"],
+      correct:0,
+      exp:"Las neuronas cumplen funciones parecidas a otras células, pero su gran diferencia es que no pueden reproducirse." },
+    { q:"¿Qué parte de la neurona contiene el citoplasma y el núcleo?",
+      opts:["El axón","Las dendritas","El cuerpo o soma","El nódulo de Ranvier"],
+      correct:2,
+      exp:"El cuerpo o soma es la parte de la neurona que contiene el citoplasma y el núcleo." },
+    { q:"¿Qué son las dendritas?",
+      opts:["Prolongaciones cortas y ramificadas que ponen en contacto a las neuronas entre sí","Una prolongación única y muy larga","El núcleo de la célula","Un tipo de hueso del cráneo"],
+      correct:0,
+      exp:"Las dendritas son prolongaciones cortas y ramificadas que ponen en contacto a las células nerviosas entre sí." },
+    { q:"¿Cómo es el axón de una neurona?",
+      opts:["Una prolongación única que puede ser corta o muy larga","Corto y muy ramificado","Redondo y hueco por dentro","No existe en la neurona"],
+      correct:0,
+      exp:"El axón es una prolongación única que puede ser corta o muy larga." },
+    { q:"¿Qué función cumplen la célula de Schwann y el nódulo de Ranvier?",
+      opts:["Producen energía para todo el cuerpo","Recubren y protegen el axón, ayudando a que el impulso viaje más rápido","Almacenan los recuerdos","Conectan los huesos entre sí"],
+      correct:1,
+      exp:"La célula de Schwann y el nódulo de Ranvier recubren y protegen el axón, favoreciendo una transmisión más rápida del impulso." },
+    { q:"Las neuronas envían sus propios mensajes a los nervios para...",
+      opts:["Producir sonidos","Ordenar a las distintas partes del cuerpo lo que tienen que hacer","Fabricar sangre nueva","Cambiar el color de la piel"],
+      correct:1,
+      exp:"Otra función del sistema nervioso es enviar mensajes a los nervios para ordenar a las distintas partes del cuerpo lo que deben hacer." },
+    { q:'En la dinámica "La Cadena Nerviosa", ¿qué representaba la señal que pasaba de mano en mano?',
+      opts:["El impulso nervioso viajando de neurona en neurona","La sangre circulando por el cuerpo","El alimento siendo digerido","El aire que respiramos"],
+      correct:0,
+      exp:"La señal que pasaba de mano en mano representaba el impulso nervioso viajando de neurona en neurona hasta llegar a una respuesta." },
+    { q:"¿Por qué es importante conocer cómo funciona nuestro sistema nervioso?",
+      opts:["Para cuidar mejor nuestro cuerpo y entender cómo reaccionamos ante los estímulos","Para correr más rápido en el recreo","Para tener mejor digestión","Para crecer más alto"],
+      correct:0,
+      exp:"Conocer el sistema nervioso nos ayuda a comprender cómo reaccionamos ante los estímulos del ambiente y a cuidar mejor nuestro cuerpo." }
+  ];
+
+  var LETTERS = ["A","B","C","D"];
+  var state = { order:[], idx:0, score:0, streak:0, bestStreak:0, answers:[], locked:false };
+
+  var elChain = document.getElementById('chain');
+  var elChainFill = document.getElementById('chainFill');
+  var elScoreRow = document.getElementById('scoreRow');
+  var elScoreText = document.getElementById('scoreText');
+  var elStreakText = document.getElementById('streakText');
+
+  var screenStart = document.getElementById('screenStart');
+  var screenQuiz = document.getElementById('screenQuiz');
+  var screenResult = document.getElementById('screenResult');
+
+  var qTag = document.getElementById('qTag');
+  var qText = document.getElementById('qText');
+  var qOptions = document.getElementById('qOptions');
+  var qFeedback = document.getElementById('qFeedback');
+  var btnNext = document.getElementById('btnNext');
+  var btnStart = document.getElementById('btnStart');
+  var btnRetry = document.getElementById('btnRetry');
+  var playerNameInput = document.getElementById('playerName');
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function buildChain(n){
+    elChain.querySelectorAll('.node, .link').forEach(function(el){ el.remove(); });
+    for (var i = 0; i < n; i++){
+      var node = document.createElement('div');
+      node.className = 'node';
+      node.id = 'node-' + i;
+      elChain.appendChild(node);
+      if (i < n - 1){
+        var link = document.createElement('div');
+        link.className = 'link';
+        link.id = 'link-' + i;
+        elChain.appendChild(link);
+      }
+    }
+  }
+
+  function updateChain(){
+    var n = state.order.length;
+    for (var i = 0; i < n; i++){
+      var node = document.getElementById('node-' + i);
+      node.classList.remove('done','current','wrong-mark');
+      if (i < state.answers.length){
+        node.classList.add(state.answers[i].correct ? 'done' : 'wrong-mark');
+      } else if (i === state.idx){
+        node.classList.add('current');
+      }
+      if (i < n - 1){
+        var link = document.getElementById('link-' + i);
+        link.classList.toggle('done', i < state.answers.length);
+      }
+    }
+    elChainFill.style.width = (state.answers.length / n * 100) + '%';
+  }
+
+  function bestScoreKey(){ return 'neurorally_best_v1'; }
+  function getBest(){
+    try { return JSON.parse(localStorage.getItem(bestScoreKey())); } catch(e){ return null; }
+  }
+  function setBest(score, total){
+    try {
+      var cur = getBest();
+      if (!cur || score > cur.score) {
+        localStorage.setItem(bestScoreKey(), JSON.stringify({score:score, total:total}));
+      }
+    } catch(e){}
+  }
+
+  function renderBestBadge(){
+    var slot = document.getElementById('bestBadgeSlot');
+    var best = getBest();
+    slot.innerHTML = '';
+    if (best){
+      var b = document.createElement('div');
+      b.className = 'best-badge';
+      b.innerHTML = '🌟 Tu mejor puntaje en este dispositivo: ' + best.score + '/' + best.total;
+      slot.appendChild(b);
+    }
+  }
+
+  function startGame(){
+    state.order = shuffle(QUESTIONS.map(function(_, i){ return i; }));
+    state.idx = 0;
+    state.score = 0;
+    state.streak = 0;
+    state.answers = [];
+    state.locked = false;
+    buildChain(state.order.length);
+    updateChain();
+    screenStart.style.display = 'none';
+    screenResult.style.display = 'none';
+    screenQuiz.style.display = 'block';
+    elScoreRow.style.display = 'flex';
+    renderQuestion();
+  }
+
+  function renderQuestion(){
+    var qIndex = state.order[state.idx];
+    var q = QUESTIONS[qIndex];
+    qTag.textContent = 'Pregunta ' + (state.idx + 1) + ' de ' + state.order.length;
+    qText.textContent = q.q;
+    qOptions.innerHTML = '';
+    qFeedback.className = 'feedback';
+    qFeedback.textContent = '';
+    btnNext.style.display = 'none';
+    state.locked = false;
+
+    var optOrder = shuffle(q.opts.map(function(_, i){ return i; }));
+
+    optOrder.forEach(function(origIdx){
+      var btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = '<span class="letter"></span><span class="opt-text"></span>';
+      btn.querySelector('.opt-text').textContent = q.opts[origIdx];
+      btn.addEventListener('click', function(){ selectAnswer(origIdx, q, btn); });
+      qOptions.appendChild(btn);
+    });
+    // letras A/B/C/D en orden visual
+    Array.prototype.forEach.call(qOptions.children, function(el, i){
+      el.querySelector('.letter').textContent = LETTERS[i];
+    });
+
+    updateScoreRow();
+    updateChain();
+  }
+
+  function updateScoreRow(){
+    elScoreText.textContent = 'Puntaje: ' + state.score + '/' + state.order.length;
+    elStreakText.textContent = state.streak >= 2 ? ('🔥 Racha: ' + state.streak) : '';
+  }
+
+  function beep(ok){
+    try{
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      var ctx = new Ctx();
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type = 'sine';
+      o.frequency.value = ok ? 740 : 220;
+      g.gain.setValueAtTime(0.08, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (ok ? 0.28 : 0.32));
+      o.start();
+      o.stop(ctx.currentTime + (ok ? 0.3 : 0.34));
+      if (ok){
+        var o2 = ctx.createOscillator();
+        o2.type = 'sine'; o2.frequency.value = 990;
+        var g2 = ctx.createGain();
+        o2.connect(g2); g2.connect(ctx.destination);
+        g2.gain.setValueAtTime(0.06, ctx.currentTime + 0.08);
+        g2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+        o2.start(ctx.currentTime + 0.08); o2.stop(ctx.currentTime + 0.34);
+      }
+    } catch(e){}
+  }
+
+  function selectAnswer(chosenIdx, q, btnEl){
+    if (state.locked) return;
+    state.locked = true;
+    var isCorrect = chosenIdx === q.correct;
+
+    Array.prototype.forEach.call(qOptions.children, function(el){
+      el.disabled = true;
+      var txt = el.querySelector('.opt-text').textContent;
+      if (txt === q.opts[q.correct]) el.classList.add('correct');
+    });
+    if (!isCorrect) btnEl.classList.add('incorrect');
+
+    if (isCorrect){
+      state.score++;
+      state.streak++;
+      beep(true);
+    } else {
+      state.streak = 0;
+      beep(false);
+    }
+
+    state.answers.push({
+      question: q.q,
+      yourAnswer: q.opts[chosenIdx],
+      correctAnswer: q.opts[q.correct],
+      correct: isCorrect,
+      exp: q.exp
+    });
+
+    qFeedback.className = 'feedback show ' + (isCorrect ? 'ok' : 'bad');
+    qFeedback.innerHTML = (isCorrect ? '✅ <b>¡Correcto!</b> ' : '❌ <b>Casi.</b> ') + q.exp;
+
+    updateScoreRow();
+    updateChain();
+
+    btnNext.style.display = 'inline-flex';
+    btnNext.textContent = (state.idx === state.order.length - 1) ? 'Ver mi resultado 🏁' : 'Siguiente neurona →';
+  }
+
+  function nextQuestion(){
+    if (state.idx < state.order.length - 1){
+      state.idx++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function badgeFor(pct){
+    if (pct >= 100) return { code:'AD', label:'Logro destacado', medal:'🏆' };
+    if (pct >= 75)  return { code:'A',  label:'Logro esperado', medal:'🎉' };
+    if (pct >= 50)  return { code:'B',  label:'En proceso', medal:'💪' };
+    return { code:'C', label:'En inicio', medal:'🌱' };
+  }
+
+  function showResult(){
+    screenQuiz.style.display = 'none';
+    elScoreRow.style.display = 'none';
+    screenResult.style.display = 'block';
+
+    var total = state.order.length;
+    var pct = Math.round((state.score / total) * 100);
+    var b = badgeFor(pct);
+    setBest(state.score, total);
+
+    document.getElementById('resultMedal').textContent = b.medal;
+    document.getElementById('resultScore').textContent = state.score + '/' + total;
+    document.getElementById('resultPct').textContent = pct + '% de aciertos';
+
+    var badgeEl = document.getElementById('resultBadge');
+    badgeEl.textContent = b.code + ' · ' + b.label;
+    badgeEl.className = 'result-badge badge-' + b.code;
+
+    var name = (playerNameInput.value || '').trim();
+    var greet = name ? ('¡Bien hecho, ' + name + '!') : '¡Bien hecho!';
+    var msg = pct >= 100 ? (greet + ' El impulso llegó completo hasta el final. ¡Dominas el sistema nervioso!')
+      : pct >= 75 ? (greet + ' Recorriste casi toda la cadena nerviosa. ¡Muy buen trabajo!')
+      : pct >= 50 ? (greet + ' Vas en camino. Repasa las preguntas que fallaste y vuelve a intentarlo.')
+      : (greet + ' El impulso se cortó en el camino. Repasa tu ficha y tu mapa conceptual, ¡y vuelve a intentarlo!');
+    document.getElementById('resultMsg').textContent = msg;
+
+    var reviewList = document.getElementById('reviewList');
+    reviewList.innerHTML = '<h3>Repaso de respuestas</h3>';
+    state.answers.forEach(function(a, i){
+      var item = document.createElement('div');
+      item.className = 'review-item';
+      var yourLine = a.correct
+        ? '<div class="review-line your right"><span class="tag">✅ Tu respuesta:</span> ' + a.yourAnswer + '</div>'
+        : '<div class="review-line your wrong"><span class="tag">❌ Tu respuesta:</span> ' + a.yourAnswer + '</div>'
+          + '<div class="review-line correct"><span class="tag">✔️ Respuesta correcta:</span> ' + a.correctAnswer + '</div>';
+      item.innerHTML = '<div class="review-q">' + (i+1) + '. ' + a.question + '</div>' + yourLine;
+      reviewList.appendChild(item);
+    });
+
+    renderBestBadge();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  btnStart.addEventListener('click', startGame);
+  btnNext.addEventListener('click', nextQuestion);
+  btnRetry.addEventListener('click', function(){
+    screenResult.style.display = 'none';
+    screenStart.style.display = 'block';
+    renderBestBadge();
+    buildChain(QUESTIONS.length);
+    state = { order:[], idx:0, score:0, streak:0, bestStreak:0, answers:[], locked:false };
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  buildChain(QUESTIONS.length);
+  renderBestBadge();
+})();
+</script>
+</body>
+</html>
